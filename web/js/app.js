@@ -33,6 +33,48 @@ window.addEventListener("online", () => showBanner(""));
 const statusClass = (s) => (s === C.STATUS_DONE ? "done" : s === C.STATUS_IN_PROGRESS ? "progress" : "todo");
 const roleLabel = (r) => ({ manager: "Project Manager", member: "Project Member", teacher: "Teacher" }[r] || "");
 
+// ---------- Presentation helpers (icons, avatars); no effect on data ----------
+const ICONS = {
+  tasks: "M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z",
+  chat: "M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z",
+  files: "M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z",
+  team: "M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z",
+  calendar: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z",
+  person: "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+  bell: "M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z",
+  add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  send: "M2.01 21L23 12 2.01 3 2 10l15 2-15 2z",
+  upload: "M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z",
+  download: "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
+  link: "M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z",
+  open: "M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z",
+  doc: "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z",
+  image: "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
+  mail: "M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z",
+  feedback: "M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z",
+  chart: "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z",
+};
+const icon = (name, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+const AVATAR_COLORS = ["#4F6BED", "#0EA5E9", "#14B8A6", "#22C55E", "#F59E0B", "#EF4444", "#EC4899", "#8B5CF6", "#1B1F6B"];
+function initials(name) {
+  const parts = String(name || "?").replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean);
+  return ((parts[0]?.[0] || "?") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+}
+function avatar(name, size = "") {
+  let h = 0;
+  for (const ch of String(name || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return `<span class="avatar ${size}" style="background:${AVATAR_COLORS[h % AVATAR_COLORS.length]}" aria-hidden="true">${esc(initials(name))}</span>`;
+}
+/** Icon tile for a shared file, by kind and extension. */
+function fileTile(f) {
+  if (f.kind !== C.KIND_UPLOAD) return `<span class="tile link">${icon("link")}</span>`;
+  const ext = (String(f.fileName).split(".").pop() || "").toLowerCase();
+  if (ext === "pdf") return `<span class="tile pdf">${icon("doc")}</span>`;
+  if (["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) return `<span class="tile img">${icon("image")}</span>`;
+  if (["xls", "xlsx", "csv"].includes(ext)) return `<span class="tile sheet">${icon("chart")}</span>`;
+  return `<span class="tile doc">${icon("doc")}</span>`;
+}
+
 btnLogout.onclick = () => api.logout();
 btnBack.onclick = () => showDashboard();
 
@@ -44,24 +86,42 @@ function showAuth() {
   whoEl.textContent = "";
   btnBack.classList.add("hidden");
   btnLogout.classList.add("hidden");
+  document.body.classList.add("auth-mode");
 
   view.innerHTML = `
-    <div class="auth">
-      <div class="tabs">
-        <button class="tab active" data-t="login">Log In</button>
-        <button class="tab" data-t="register">Register</button>
-      </div>
-      <form id="fLogin" class="panel">
-        <input name="email" type="email" placeholder="Email" required>
-        <input name="password" type="password" placeholder="Password" required minlength="6">
-        <button class="primary">Log In</button>
-      </form>
-      <form id="fRegister" class="panel hidden">
-        <input name="name" placeholder="Full name" required>
-        <input name="email" type="email" placeholder="Email" required>
-        <input name="password" type="password" placeholder="Password (6+ characters)" required minlength="6">
-        <button class="primary">Create account</button>
-      </form>
+    <div class="auth fade-in">
+      <section class="auth-brand">
+        <div>
+          <span class="logo">${icon("team", "")}</span>
+          <h1>TEAMSYNC</h1>
+          <p>Plan tasks, chat, share files and follow progress with your group in real time.</p>
+        </div>
+        <ul class="features">
+          <li><span class="tile">${icon("tasks", "")}</span>Assign tasks and track their status</li>
+          <li><span class="tile">${icon("chat", "")}</span>Chat with your project team</li>
+          <li><span class="tile">${icon("files", "")}</span>Share files and links in one place</li>
+          <li><span class="tile">${icon("chart", "")}</span>Teachers follow progress and give feedback</li>
+        </ul>
+      </section>
+      <section class="auth-form">
+        <h2 id="authTitle">Welcome back</h2>
+        <p class="muted" id="authSub">Log in to see your projects.</p>
+        <div class="tabs">
+          <button class="tab active" data-t="login">Log In</button>
+          <button class="tab" data-t="register">Register</button>
+        </div>
+        <form id="fLogin" class="panel">
+          <label>Email<input name="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
+          <label>Password<input name="password" type="password" placeholder="Your password" autocomplete="current-password" required minlength="6"></label>
+          <button class="primary">Log In</button>
+        </form>
+        <form id="fRegister" class="panel hidden">
+          <label>Full name<input name="name" placeholder="Juan Dela Cruz" autocomplete="name" required></label>
+          <label>Email<input name="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
+          <label>Password<input name="password" type="password" placeholder="At least 6 characters" autocomplete="new-password" required minlength="6"></label>
+          <button class="primary">Create account</button>
+        </form>
+      </section>
     </div>`;
 
   const fLogin = view.querySelector("#fLogin");
@@ -70,6 +130,9 @@ function showAuth() {
     view.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
     fLogin.classList.toggle("hidden", t.dataset.t !== "login");
     fRegister.classList.toggle("hidden", t.dataset.t !== "register");
+    const reg = t.dataset.t === "register";
+    view.querySelector("#authTitle").textContent = reg ? "Create your account" : "Welcome back";
+    view.querySelector("#authSub").textContent = reg ? "Join your group's projects in a minute." : "Log in to see your projects.";
   }));
 
   fLogin.onsubmit = async (e) => {
@@ -91,24 +154,34 @@ let remindersShown = false;
 function showDashboard() {
   clearListeners();
   showBanner("");
-  titleEl.textContent = "Projects";
+  document.body.classList.remove("auth-mode");
+  titleEl.textContent = "TEAMSYNC";
   btnBack.classList.add("hidden");
   btnLogout.classList.remove("hidden");
+  const first = String(api.myName() || "").split(/[\s@]/)[0];
+  const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
   view.innerHTML = `
-    <div class="row spread">
-      <h2>My projects</h2>
-      <button id="btnNew" class="primary">+ New project</button>
+    <div class="page-head fade-in">
+      <div>
+        <div class="eyebrow">${esc(today)}</div>
+        <h2>Welcome back${first ? ", " + esc(first) : ""}</h2>
+        <div class="muted">Here are the projects you are part of.</div>
+      </div>
+      <button id="btnNew" class="primary">${icon("add", "")}New project</button>
     </div>
-    <form id="fNew" class="panel hidden">
-      <input name="name" placeholder="Project name" required>
-      <input name="code" placeholder="Course code (e.g. IT71A)" required>
-      <label>Due date <input name="due" type="date" required></label>
+    <form id="fNew" class="panel hidden fade-in">
+      <div class="panel-title"><span class="tile">${icon("add", "")}</span>Create a project</div>
+      <div class="fields">
+        <label>Project name<input name="name" placeholder="e.g. TEAMSYNC Capstone" required></label>
+        <label>Course code<input name="code" placeholder="e.g. IT71A" required></label>
+        <label>Due date<input name="due" type="date" required></label>
+      </div>
       <div class="row"><button class="primary">Create project</button>
         <button type="button" id="btnCancel" class="secondary">Cancel</button></div>
     </form>
     <div id="reminders"></div>
-    <div id="list"><p class="empty">Loading…</p></div>`;
+    <div id="list" class="grid"><p class="empty">Loading…</p></div>`;
 
   const fNew = view.querySelector("#fNew");
   view.querySelector("#btnNew").onclick = () => fNew.classList.toggle("hidden");
@@ -130,16 +203,29 @@ function showDashboard() {
       list.innerHTML = `<p class="empty">No projects yet. Create one, or ask your Project Manager to invite you.</p>`;
       return;
     }
-    list.innerHTML = projects.map((p) => `
-      <div class="card click" data-id="${esc(p.id)}">
-        <div class="row spread">
-          <h3>${esc(p.projectName)}</h3>
-          <span class="badge role">${esc(roleLabel(projectRole(p, api.me())))}</span>
+    list.innerHTML = projects.map((p) => {
+      const role = projectRole(p, api.me());
+      const people = (p.memberIds || []).length;
+      return `
+      <div class="card click project fade-in" data-id="${esc(p.id)}" tabindex="0">
+        <div class="project-top">
+          <span class="tile">${esc(initials(p.projectName))}</span>
+          <span class="badge role ${esc(role)}">${esc(roleLabel(role))}</span>
         </div>
-        <div class="muted">${esc(p.courseCode)} · Due ${esc(p.dueDate)}</div>
-      </div>`).join("");
-    list.querySelectorAll(".card").forEach((el) => (el.onclick = () =>
-      showProject(projects.find((p) => p.id === el.dataset.id))));
+        <div>
+          <h3>${esc(p.projectName)}</h3>
+          <div class="muted">${esc(p.courseCode)}</div>
+        </div>
+        <div class="project-foot">
+          <span>${icon("calendar", "")}Due ${esc(p.dueDate)}</span>
+          <span>${icon("team", "")}${people} ${people === 1 ? "member" : "members"}</span>
+        </div>
+      </div>`;
+    }).join("");
+    list.querySelectorAll(".card").forEach((el) => {
+      el.onclick = () => showProject(projects.find((p) => p.id === el.dataset.id));
+      el.onkeydown = (e) => { if (e.key === "Enter") el.onclick(); };
+    });
 
     if (!remindersShown) {
       remindersShown = true;
@@ -155,13 +241,18 @@ async function showReminders(projects) {
   if (!box || !due.length) return;
   const now = Date.now();
   box.innerHTML = `
-    <div class="card soft">
-      <h3>Deadline reminders</h3>
-      ${due.map((t) => {
-        const overdue = t.due.getTime() + 86400000 < now;
-        return `<div>• <b>${esc(t.title)}</b> — ${esc(t.projectName)}
-          <span class="muted">Due ${esc(formatDate(t.due))}${overdue ? " (overdue)" : ""} · ${esc(t.status)}</span></div>`;
-      }).join("")}
+    <div class="card soft reminder fade-in">
+      <span class="tile">${icon("bell", "")}</span>
+      <div>
+        <h3>Deadline reminders</h3>
+        <ul>
+        ${due.map((t) => {
+          const overdue = t.due.getTime() + 86400000 < now;
+          return `<li><b>${esc(t.title)}</b> · ${esc(t.projectName)}
+            <span class="muted">— Due ${esc(formatDate(t.due))}${overdue ? ` <span class="overdue">(overdue)</span>` : ""} · ${esc(t.status)}</span></li>`;
+        }).join("")}
+        </ul>
+      </div>
     </div>`;
 }
 
@@ -173,20 +264,22 @@ function showProject(initial) {
   btnBack.classList.remove("hidden");
   let project = initial;
   let role = projectRole(project, api.me());
-  titleEl.textContent = project.projectName;
+  titleEl.textContent = "TEAMSYNC";   // the project name is shown in the project banner
 
   // Keep membership/roles up to date while the project is open
   unsubs.push(api.watchProject(project.id, (p) => { project = p; role = projectRole(p, api.me()); }, showError));
 
+  document.body.classList.remove("auth-mode");
   if (role === C.ROLE_TEACHER) return showTeacherView(() => project);
 
   // S4-S8: tab bar Tasks · Chat · Files · Progress (Section 4.10)
   view.innerHTML = `
+    ${projectHead(project, role)}
     <div class="tabs">
-      <button class="tab active" data-t="tasks">Tasks</button>
-      <button class="tab" data-t="chat">Chat</button>
-      <button class="tab" data-t="files">Files</button>
-      <button class="tab" data-t="progress">Progress</button>
+      <button class="tab active" data-t="tasks">${icon("tasks", "")}Tasks</button>
+      <button class="tab" data-t="chat">${icon("chat", "")}Chat</button>
+      <button class="tab" data-t="files">${icon("files", "")}Files</button>
+      <button class="tab" data-t="progress">${icon("chart", "")}Progress</button>
     </div>
     <div id="tabBody"></div>`;
 
@@ -204,6 +297,18 @@ function showProject(initial) {
   open("tasks");
 }
 
+/** Banner at the top of a project: course, due date, name and the user's role. */
+function projectHead(project, role) {
+  return `
+    <div class="proj-head fade-in">
+      <div>
+        <div class="eyebrow"><span>${esc(project.courseCode || "")}</span>${project.dueDate ? `<span>· Due ${esc(project.dueDate)}</span>` : ""}</div>
+        <h2>${esc(project.projectName)}</h2>
+      </div>
+      <span class="badge role">${esc(roleLabel(role))}</span>
+    </div>`;
+}
+
 // ----- S4 / S5 Tasks (M3) -----
 function tasksTab({ body, getProject, isManager, add }) {
   const project = getProject();
@@ -213,24 +318,28 @@ function tasksTab({ body, getProject, isManager, add }) {
 
   body.innerHTML = `
     ${isManager() ? `
-    <form id="fTask" class="panel">
-      <b>New task</b>
-      <input name="title" placeholder="Title" required maxlength="200">
-      <textarea name="description" placeholder="Description (optional)"></textarea>
-      <div class="row">
-        <label style="flex:1">Assign to <select name="assignedTo" id="selAssignee" required>
+    <form id="fTask" class="panel hidden fade-in">
+      <div class="panel-title"><span class="tile">${icon("add", "")}</span>New task</div>
+      <label>Title<input name="title" placeholder="What needs to be done?" required maxlength="200"></label>
+      <label>Description<textarea name="description" placeholder="Details (optional)"></textarea></label>
+      <div class="fields">
+        <label>Assign to<select name="assignedTo" id="selAssignee" required>
           <option value="">Choose a member…</option></select></label>
-        <label style="flex:1">Priority <select name="priority">
+        <label>Priority<select name="priority">
           <option>Low</option><option selected>Medium</option><option>High</option></select></label>
-        <label style="flex:1">Due date <input name="due" type="date" required></label>
+        <label>Due date<input name="due" type="date" required></label>
       </div>
-      <div><button class="primary">Save task</button></div>
+      <div class="row"><button class="primary">Save task</button>
+        <button type="button" id="btnTaskCancel" class="secondary">Cancel</button></div>
     </form>` : ""}
-    <div class="row spread">
+    <div class="toolbar">
       <div id="summary" class="summary"></div>
-      <select id="selView" style="width:auto">
-        <option value="mine">My tasks</option><option value="all">All tasks</option>
-      </select>
+      <div class="row">
+        <select id="selView" aria-label="Which tasks to show">
+          <option value="mine">My tasks</option><option value="all">All tasks</option>
+        </select>
+        ${isManager() ? `<button id="btnTaskNew" class="primary">${icon("add", "")}New task</button>` : ""}
+      </div>
     </div>
     <div id="tasks"><p class="empty">Loading…</p></div>`;
 
@@ -241,6 +350,8 @@ function tasksTab({ body, getProject, isManager, add }) {
         `<option value="${esc(m)}">${esc(n)}</option>`).join(""));
     });
     const fTask = body.querySelector("#fTask");
+    body.querySelector("#btnTaskNew").onclick = () => { fTask.classList.toggle("hidden"); fTask.elements["title"].focus(); };
+    body.querySelector("#btnTaskCancel").onclick = () => fTask.classList.add("hidden");
     fTask.onsubmit = async (e) => {
       e.preventDefault();
       const f = new FormData(fTask);
@@ -253,6 +364,7 @@ function tasksTab({ body, getProject, isManager, add }) {
           dueISO: f.get("due"),
         });
         fTask.reset();
+        fTask.classList.add("hidden");
       } catch (err) { showError(err); }
     };
   }
@@ -261,8 +373,10 @@ function tasksTab({ body, getProject, isManager, add }) {
     const me = api.me();
     const shown = filter === "mine" ? tasks.filter((t) => normalizeEmail(t.assignedTo) === me) : tasks;
     const count = (s) => shown.filter((t) => (t.status || C.STATUS_TODO) === s).length;
-    body.querySelector("#summary").textContent =
-      `To Do: ${count(C.STATUS_TODO)} • In Progress: ${count(C.STATUS_IN_PROGRESS)} • Done: ${count(C.STATUS_DONE)}`;
+    body.querySelector("#summary").innerHTML =
+      `<span class="stat-chip todo"><b>${count(C.STATUS_TODO)}</b>To Do</span>` +
+      `<span class="stat-chip progress"><b>${count(C.STATUS_IN_PROGRESS)}</b>In Progress</span>` +
+      `<span class="stat-chip done"><b>${count(C.STATUS_DONE)}</b>Done</span>`;
 
     const box = body.querySelector("#tasks");
     const gen = String(Number(box.dataset.gen || 0) + 1);
@@ -270,18 +384,26 @@ function tasksTab({ body, getProject, isManager, add }) {
     if (!shown.length) { box.innerHTML = `<p class="empty">No tasks here.</p>`; return; }
     const names = await Promise.all(shown.map((t) => api.nameOf(t.assignedTo)));
     if (box.dataset.gen !== gen) return;   // a newer snapshot has been drawn
-    box.innerHTML = shown.map((t, i) => `
-      <div class="card task ${t.status === C.STATUS_DONE ? "isdone" : ""}">
+    box.innerHTML = shown.map((t, i) => {
+      const sc = statusClass(t.status);
+      const prio = String(t.priority || "").toLowerCase();
+      return `
+      <div class="card task s-${sc} ${t.status === C.STATUS_DONE ? "isdone" : ""}">
+        ${avatar(names[i])}
         <div class="info">
-          <div class="name"><b>${esc(t.title)}</b> <span class="muted">· ${esc(t.priority || "")}</span></div>
-          ${t.description ? `<div class="muted">${esc(t.description)}</div>` : ""}
-          <div class="muted">Assigned to: ${esc(names[i])} · Due ${t.due ? esc(formatDate(t.due)) : "—"}</div>
+          <div class="name"><b>${esc(t.title)}</b>${prio ? `<span class="prio ${esc(prio)}">${esc(t.priority)}</span>` : ""}</div>
+          ${t.description ? `<div class="desc">${esc(t.description)}</div>` : ""}
+          <div class="meta">
+            <span>${icon("person", "")}${esc(names[i])}</span>
+            <span>${icon("calendar", "")}Due ${t.due ? esc(formatDate(t.due)) : "—"}</span>
+          </div>
         </div>
         ${isManager()
-          ? `<select data-id="${esc(t.id)}" title="Change status">${TASK_STATUSES.map((s) =>
+          ? `<select class="${sc}" data-id="${esc(t.id)}" title="Change status" aria-label="Status of ${esc(t.title)}">${TASK_STATUSES.map((s) =>
               `<option ${s === t.status ? "selected" : ""}>${s}</option>`).join("")}</select>`
-          : `<span class="badge ${statusClass(t.status)}">${esc(t.status || C.STATUS_TODO)}</span>`}
-      </div>`).join("");
+          : `<span class="badge ${sc}">${esc(t.status || C.STATUS_TODO)}</span>`}
+      </div>`;
+    }).join("");
 
     // NFR-07: only the Project Manager marks status
     box.querySelectorAll("select[data-id]").forEach((s) => (s.onchange = async () => {
@@ -299,8 +421,8 @@ function chatTab({ body, getProject, add }) {
   body.innerHTML = `
     <div id="chat" class="chat"><p class="empty">Loading…</p></div>
     <form id="fChat" class="chat-input">
-      <input name="text" placeholder="Message" maxlength="${C.MAX_TEXT}" autocomplete="off" required>
-      <button class="primary">Send</button>
+      <input name="text" placeholder="Write a message…" maxlength="${C.MAX_TEXT}" autocomplete="off" required>
+      <button class="primary" title="Send">${icon("send", "")}Send</button>
     </form>`;
 
   const box = body.querySelector("#chat");
@@ -309,10 +431,14 @@ function chatTab({ body, getProject, add }) {
     box.innerHTML = msgs.length ? msgs.map((m) => {
       const mine = normalizeEmail(m.senderId) === me;
       const time = m.sentAt ? m.sentAt.toDate().toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-      return `<div class="msg ${mine ? "mine" : ""} ${m.pending ? "pending" : ""}">
-        <div class="meta">${mine ? "" : esc(m.senderName || m.senderId) + " · "}${esc(time)}${m.pending ? " · sending…" : ""}</div>
-        ${esc(m.text)}</div>`;
-    }).join("") : `<p class="empty">No messages yet.</p>`;
+      const who = m.senderName || m.senderId;
+      return `<div class="msg-row ${mine ? "mine" : ""}">
+        ${mine ? "" : avatar(who, "sm")}
+        <div class="msg ${mine ? "mine" : ""} ${m.pending ? "pending" : ""}">
+          <div class="meta">${mine ? "" : esc(who) + " · "}${esc(time)}${m.pending ? " · sending…" : ""}</div>
+          ${esc(m.text)}</div>
+      </div>`;
+    }).join("") : `<p class="empty">No messages yet. Say hello to your team!</p>`;
     box.scrollTop = box.scrollHeight;
   }, showError));
 
@@ -332,21 +458,24 @@ function chatTab({ body, getProject, add }) {
 function filesTab({ body, getProject, add }) {
   const project = getProject();
   body.innerHTML = `
-    <form id="fUpload" class="panel">
-      <b>Upload a file</b>
-      <span class="muted">Up to 5 MB. For bigger files, use "Share a link" below.</span>
-      <input name="file" type="file" required>
-      <div><button class="primary">Upload</button></div>
-    </form>
-    <form id="fFile" class="panel">
-      <b>Share a link</b>
-      <span class="muted">Upload the file to Google Drive (or similar), share it with your group or
-        "Anyone with the link", then paste the link here.</span>
-      <input name="name" placeholder="File name (e.g. Chapter 1 draft)" required maxlength="${C.FILE_NAME_MAX}">
-      <input name="url" type="url" placeholder="Share link (https://…)" required maxlength="${C.FILE_URL_MAX}"
-        pattern="https://.+">
-      <div><button class="primary">Share</button></div>
-    </form>
+    <div class="two-col">
+      <form id="fUpload" class="panel">
+        <div class="panel-title"><span class="tile">${icon("upload", "")}</span>Upload a file</div>
+        <span class="muted">Up to 5 MB. For bigger files, use "Share a link".</span>
+        <input name="file" type="file" required>
+        <div><button class="primary">Upload</button></div>
+      </form>
+      <form id="fFile" class="panel">
+        <div class="panel-title"><span class="tile link">${icon("link", "")}</span>Share a link</div>
+        <span class="muted">Upload the file to Google Drive (or similar), share it with your group or
+          "Anyone with the link", then paste the link here.</span>
+        <input name="name" placeholder="File name (e.g. Chapter 1 draft)" required maxlength="${C.FILE_NAME_MAX}">
+        <input name="url" type="url" placeholder="Share link (https://…)" required maxlength="${C.FILE_URL_MAX}"
+          pattern="https://.+">
+        <div><button class="primary">Share</button></div>
+      </form>
+    </div>
+    <h2>Shared files</h2>
     <div id="files"><p class="empty">Loading…</p></div>`;
 
   const fu = body.querySelector("#fUpload");
@@ -388,13 +517,14 @@ function filesTab({ body, getProject, add }) {
         : `Link shared by ${who} · ${esc(when)}`;
       // Only https links are stored (enforced by the rules), so they are safe to link to
       const open = x.kind === C.KIND_UPLOAD
-        ? `<button class="secondary" data-id="${esc(x.id)}">Download</button>`
-        : `<a class="secondary" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Open</a>`;
-      return `<div class="card">
-        <div class="row spread"><b>${esc(x.fileName)}</b>${open}</div>
-        <div class="muted">${info}</div>
+        ? `<button class="secondary" data-id="${esc(x.id)}">${icon("download", "")}Download</button>`
+        : `<a class="secondary" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${icon("open", "i")}Open</a>`;
+      return `<div class="card file fade-in">
+        ${fileTile(x)}
+        <div class="info"><b>${esc(x.fileName)}</b><div class="muted">${info}</div></div>
+        ${open}
       </div>`;
-    }).join("") : `<p class="empty">No files shared yet.</p>`;
+    }).join("") : `<p class="empty">No files shared yet. Upload a file or share a link above.</p>`;
 
     box.querySelectorAll("button[data-id]").forEach((b) => (b.onclick = async () => {
       const x = files.find((y) => y.id === b.dataset.id);
@@ -418,10 +548,10 @@ function progressTab({ body, getProject, isManager, add }) {
   body.innerHTML = `
     ${isManager() ? `
     <form id="fInvite" class="panel">
-      <b>Invite to project</b>
+      <div class="panel-title"><span class="tile">${icon("mail", "")}</span>Invite to project</div>
       <div class="row">
-        <input name="email" type="email" placeholder="Email address" required style="flex:2">
-        <select name="as" style="flex:1"><option value="member">as Member</option>
+        <input name="email" type="email" placeholder="Email address" required style="flex:2;min-width:200px">
+        <select name="as" style="flex:1;min-width:140px"><option value="member">as Member</option>
           <option value="teacher">as Teacher</option></select>
         <button class="primary">Invite</button>
       </div>
@@ -466,23 +596,29 @@ async function renderMemberProgress(box, project, tasks) {
   }));
   if (box.dataset.gen !== gen) return;   // a newer snapshot has been drawn
   box.innerHTML = rows.map((r) => `
-    <div class="card">
-      <div class="row spread">
-        <div><h3>${esc(r.name)}</h3><div class="muted">${esc(r.email)}</div></div>
+    <div class="card member fade-in">
+      <div class="member-top">
+        ${avatar(r.name, "lg")}
+        <div class="who-txt"><h3>${esc(r.name)}</h3><div class="muted">${esc(r.email)}</div></div>
         <span class="badge ${r.status === "Ahead" ? "done" : r.status === "Behind" ? "behind" : "progress"}">${r.status}</span>
       </div>
-      <div class="row spread" style="margin-top:8px">
-        <span>${r.done}/${r.total} tasks done</span><b>${r.pct}%</b>
+      <div class="row" style="gap:14px">
+        <div class="bar"><div style="width:${r.pct}%"></div></div><span class="pct">${r.pct}%</span>
       </div>
-      <div class="muted">To Do ${r.todo} • In Progress ${r.prog} • Done ${r.done}</div>
+      <div class="row spread">
+        <div class="counts"><span>To Do ${r.todo}</span><span class="c-progress">In Progress ${r.prog}</span><span class="c-done">Done ${r.done}</span></div>
+        <span class="muted">${r.done}/${r.total} tasks done</span>
+      </div>
     </div>`).join("") || `<p class="empty">No members yet.</p>`;
 }
 
 function renderComments(comments) {
   return comments.map((c) => {
     const when = c.createdAt ? c.createdAt.toDate().toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-    return `<div class="card soft"><b>${esc(c.teacherName || c.teacherId)}</b>
-      <span class="muted">· ${esc(when)}</span><div>${esc(c.text)}</div></div>`;
+    const who = c.teacherName || c.teacherId;
+    return `<div class="card soft comment fade-in">${avatar(who)}
+      <div class="body"><b>${esc(who)}</b> <span class="muted">· Teacher · ${esc(when)}</span>
+      <div class="text">${esc(c.text)}</div></div></div>`;
   }).join("");
 }
 
@@ -491,10 +627,10 @@ function renderComments(comments) {
 function showTeacherView(getProject) {
   const project = getProject();
   view.innerHTML = `
-    <div class="card">
-      <h3>Overall project progress</h3>
-      <div class="row" style="margin-top:12px"><div class="bar"><div id="bar" style="width:0%"></div></div>
-        <b id="pct">0%</b></div>
+    ${projectHead(project, C.ROLE_TEACHER)}
+    <div class="card overview fade-in">
+      <div class="row spread"><h3>Overall project progress</h3><span class="pct" id="pct">0%</span></div>
+      <div class="row"><div class="bar"><div id="bar" style="width:0%"></div></div></div>
       <div class="stats">
         <div><b id="total">0</b><span class="muted">Total tasks</span></div>
         <div><b id="done">0</b><span class="muted">Completed</span></div>
@@ -505,8 +641,9 @@ function showTeacherView(getProject) {
     <div id="members"><p class="empty">Loading…</p></div>
     <h2>Feedback</h2>
     <form id="fFeedback" class="panel">
-      <textarea name="text" placeholder="Write feedback for the group" maxlength="${C.MAX_TEXT}" required></textarea>
-      <div><button class="primary">Post</button></div>
+      <div class="panel-title"><span class="tile">${icon("feedback", "")}</span>Give feedback to the group</div>
+      <textarea name="text" placeholder="What is going well? What should the group improve?" maxlength="${C.MAX_TEXT}" required></textarea>
+      <div><button class="primary">Post feedback</button></div>
     </form>
     <div id="comments"></div>`;
 
@@ -524,7 +661,7 @@ function showTeacherView(getProject) {
 
   unsubs.push(api.watchComments(project.id, (comments) => {
     view.querySelector("#comments").innerHTML = comments.length
-      ? renderComments(comments) : `<p class="muted">No feedback yet.</p>`;
+      ? renderComments(comments) : `<p class="empty">No feedback yet.</p>`;
   }, showError));
 
   const f = view.querySelector("#fFeedback");
@@ -540,7 +677,8 @@ function showTeacherView(getProject) {
 
 api.watchAuth((user) => {
   if (user) {
-    whoEl.textContent = user.displayName || user.email;
+    const name = user.displayName || user.email;
+    whoEl.innerHTML = `${avatar(name)}<span class="name">${esc(name)}</span>`;
     remindersShown = false;
     showDashboard();
   } else {
