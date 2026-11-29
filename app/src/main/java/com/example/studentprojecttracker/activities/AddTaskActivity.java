@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.ArrayAdapter;
+import com.example.studentprojecttracker.utils.DataContract;
 import android.widget.DatePicker;
 import android.widget.ImageView;
 import android.widget.Spinner;
@@ -131,11 +132,10 @@ public class AddTaskActivity extends AppCompatActivity {
                     }
 
                     emailToNameMap.put(email, displayName);
-                    displayNames.add(displayName);
                     loadedCount[0]++;
 
                     if (loadedCount[0] == totalMembers) {
-                        updateAssigneeSpinner(displayNames);
+                        updateAssigneeSpinner(namesInMemberOrder(displayNames));
                     }
                 }
 
@@ -144,15 +144,28 @@ public class AddTaskActivity extends AppCompatActivity {
                     // Use email username as fallback
                     String displayName = extractUsernameFromEmail(email);
                     emailToNameMap.put(email, displayName);
-                    displayNames.add(displayName);
                     loadedCount[0]++;
 
                     if (loadedCount[0] == totalMembers) {
-                        updateAssigneeSpinner(displayNames);
+                        updateAssigneeSpinner(namesInMemberOrder(displayNames));
                     }
                 }
             });
         }
+    }
+
+    /**
+     * Names in the same order as memberEmails, so spinner position N-1 is the
+     * email at memberEmails[N-1]. (Profiles load asynchronously and can arrive in
+     * any order; adding names as they arrived could save a task for the wrong member.)
+     */
+    private List<String> namesInMemberOrder(List<String> namesWithPlaceholder) {
+        List<String> ordered = new ArrayList<>(namesWithPlaceholder);
+        for (String email : memberEmails) {
+            String name = emailToNameMap.get(email);
+            ordered.add(name != null ? name : extractUsernameFromEmail(email));
+        }
+        return ordered;
     }
 
     /**
@@ -207,16 +220,12 @@ public class AddTaskActivity extends AppCompatActivity {
                 }
             }
 
-            // Set assignee by finding the display name
-            String assigneeId = editingTask.getAssigneeId();
-            if (assigneeId != null && emailToNameMap.containsKey(assigneeId)) {
-                String displayName = emailToNameMap.get(assigneeId);
-
-                // Find position in spinner
-                ArrayAdapter<String> adapter = (ArrayAdapter<String>) spinnerAssignTo.getAdapter();
-                for (int i = 0; i < adapter.getCount(); i++) {
-                    if (adapter.getItem(i).equals(displayName)) {
-                        spinnerAssignTo.setSelection(i);
+            // Select the current assignee by email (position 0 is "Unassigned")
+            String assigneeId = DataContract.normalizeEmail(editingTask.getAssigneeId());
+            if (assigneeId != null) {
+                for (int i = 0; i < memberEmails.size(); i++) {
+                    if (assigneeId.equals(DataContract.normalizeEmail(memberEmails.get(i)))) {
+                        spinnerAssignTo.setSelection(i + 1);
                         break;
                     }
                 }

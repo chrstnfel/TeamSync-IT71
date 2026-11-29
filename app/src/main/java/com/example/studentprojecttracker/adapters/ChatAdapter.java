@@ -54,9 +54,11 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ChatViewHolder
         if (isSender) {
             holder.messageContainer.setGravity(Gravity.END);
             holder.textMessage.setBackground(ContextCompat.getDrawable(context, R.drawable.bg_chat_sender));
+            holder.textMessage.setTextColor(ContextCompat.getColor(context, R.color.white));
         } else {
             holder.messageContainer.setGravity(Gravity.START);
             holder.textMessage.setBackground(ContextCompat.getDrawable(context, R.drawable.bg_chat_receiver));
+            holder.textMessage.setTextColor(ContextCompat.getColor(context, R.color.text_primary));
         }
     }
 

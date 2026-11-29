@@ -4,8 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardCornerRadius="25dp"
-    app:cardElevation="2dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
     android:backgroundTint="@color/card_background">
 
     <RelativeLayout
@@ -36,8 +36,8 @@
             <!-- Avatar Placeholder -->
             <ImageView
                 android:id="@+id/avatarImage"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
                 android:src="@drawable/ic_avatar_placeholder"
                 android:background="@drawable/circle_background"
                 android:contentDescription="Team member avatar" />
@@ -64,7 +64,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Team Member"
-                        android:textSize="18sp"
+                        android:textSize="16sp"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary" />
 

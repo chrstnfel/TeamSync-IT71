@@ -3,8 +3,30 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@color/background"
     android:orientation="vertical">
+
+    <!-- Header -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="18dp"
+        android:text="Team"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="@color/text_primary" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="2dp"
+        android:text="Progress of each member and feedback from your teacher."
+        android:textSize="13sp"
+        android:textColor="@color/text_secondary" />
 
     <!-- UC-11: teacher feedback is shown to the project members -->
     <LinearLayout
@@ -21,9 +43,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Teacher Feedback"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"
+            android:text="Teacher feedback"
+            android:textColor="@color/accent"
+            android:textAllCaps="true"
+            android:letterSpacing="0.06"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <LinearLayout

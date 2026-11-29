@@ -4,49 +4,52 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/white">
+    android:background="@color/background">
 
-    <!-- View Selector Header -->
+    <!-- Header: title and view selector -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="16dp"
-        android:gravity="center_vertical"
-        android:background="@color/white"
-        android:elevation="2dp">
+        android:paddingStart="20dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="18dp"
+        android:gravity="center_vertical">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="View:"
-            android:textSize="16sp"
+            android:layout_weight="1"
+            android:text="Tasks"
+            android:textSize="22sp"
             android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            android:layout_marginEnd="12dp" />
+            android:textColor="@color/text_primary" />
 
         <Spinner
             android:id="@+id/spinnerTaskView"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
+            android:minWidth="140dp"
             android:layout_height="40dp"
-            android:layout_weight="1"
             android:background="@drawable/input_background"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp" />
-
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp" />
     </LinearLayout>
 
     <!-- Count of tasks by status (S4, FR-07) -->
     <TextView
         android:id="@+id/tvStatusSummary"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="8dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_tile"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
         android:text="To Do: 0   •   In Progress: 0   •   Done: 0"
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp"
+        android:textColor="@color/primary"
+        android:textSize="12.5sp"
         android:textStyle="bold" />
 
     <!-- Tasks List -->
@@ -55,7 +58,10 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:padding="16dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="8dp"
         android:clipToPadding="false" />
 
     <!-- Add Task Button (Only visible for leaders) -->
@@ -63,13 +69,16 @@
         android:id="@+id/addTaskButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="16dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="14dp"
+        android:layout_marginTop="4dp"
         android:text="Add Task"
         android:textColor="@color/white"
         android:backgroundTint="@color/primary"
         android:visibility="gone"
-        app:cornerRadius="8dp"
-        app:icon="@android:drawable/ic_input_add"
+        app:icon="@drawable/ic_add"
+        app:iconGravity="textStart"
         app:iconTint="@color/white" />
 
 </LinearLayout>

@@ -4,47 +4,66 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/white">
+    android:background="@color/background">
 
-    <!-- Header with Upload Button -->
+    <!-- Header -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="18dp"
+        android:text="@string/files"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="@color/text_primary" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="2dp"
+        android:text="Upload files up to 5 MB, or share a link for bigger files."
+        android:textSize="13sp"
+        android:textColor="@color/text_secondary" />
+
+    <!-- Actions -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="16dp"
-        android:gravity="center_vertical">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/files"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/shareLinkButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:text="@string/share_link"
-            android:textSize="14sp"
-            android:textColor="@color/primary"
-            android:backgroundTint="@color/gray_light"
-            app:cornerRadius="8dp" />
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="14dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/uploadButton"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
             android:text="@string/upload"
             android:textSize="14sp"
             android:textColor="@color/white"
             android:backgroundTint="@color/primary"
             app:icon="@drawable/ic_upload"
-            app:iconTint="@color/white"
-            app:cornerRadius="8dp" />
+            app:iconGravity="textStart"
+            app:iconTint="@color/white" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/shareLinkButton"
+            style="@style/TeamSync.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:minHeight="52dp"
+            android:text="@string/share_link"
+            android:textSize="14sp"
+            android:backgroundTint="@color/white"
+            app:strokeColor="#CDD3E1"
+            app:strokeWidth="1dp" />
     </LinearLayout>
 
     <!-- Files RecyclerView -->
@@ -52,7 +71,10 @@
         android:id="@+id/filesRecyclerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="16dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp"
         android:clipToPadding="false" />
 
 </LinearLayout>

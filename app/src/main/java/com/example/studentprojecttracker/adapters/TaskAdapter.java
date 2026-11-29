@@ -11,6 +11,7 @@ import android.widget.TextView;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.studentprojecttracker.R;
@@ -64,6 +65,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
     class TaskViewHolder extends RecyclerView.ViewHolder {
         private MaterialCardView cardView;
         private TextView tvStatus;
+        private View statusStrip;
         private TextView tvTaskName, tvPriority, tvAssignee, tvDueDate;
         private ImageView btnMenu;
 
@@ -71,6 +73,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             super(itemView);
             cardView = itemView.findViewById(R.id.cardView);
             tvStatus = itemView.findViewById(R.id.tvStatus);
+            statusStrip = itemView.findViewById(R.id.statusStrip);
             tvTaskName = itemView.findViewById(R.id.tvTaskName);
             tvPriority = itemView.findViewById(R.id.tvPriority);
             tvAssignee = itemView.findViewById(R.id.tvAssignee);
@@ -87,25 +90,9 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
 
             tvDueDate.setText("Due: " + task.getDueDate());
 
-            // Set card background color based on priority
-            String priority = task.getPriority() != null ? task.getPriority() : "";
-            switch (priority) {
-                case "High":
-                    cardView.setCardBackgroundColor(
-                            itemView.getContext().getResources().getColor(R.color.priority_high));
-                    break;
-                case "Medium":
-                    cardView.setCardBackgroundColor(
-                            itemView.getContext().getResources().getColor(R.color.priority_medium));
-                    break;
-                case "Low":
-                    cardView.setCardBackgroundColor(
-                            itemView.getContext().getResources().getColor(R.color.priority_low));
-                    break;
-                default:
-                    cardView.setCardBackgroundColor(
-                            itemView.getContext().getResources().getColor(R.color.card_background2));
-            }
+            // Cards are white; priority is shown by the badge and status by the edge colour
+            cardView.setCardBackgroundColor(
+                    ContextCompat.getColor(itemView.getContext(), R.color.card_background));
 
             // Priority badge
             int bgResource = R.drawable.badge_medium;
@@ -116,12 +103,19 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             // Status badge (FR-06)
             String status = task.getStatus() != null ? task.getStatus() : DataContract.STATUS_TODO;
             tvStatus.setText(status);
+            int stripColor;
             if (DataContract.STATUS_DONE.equals(status)) {
                 tvStatus.setBackgroundResource(R.drawable.badge_ahead);
+                stripColor = R.color.status_ahead;
             } else if (DataContract.STATUS_IN_PROGRESS.equals(status)) {
                 tvStatus.setBackgroundResource(R.drawable.badge_on_track);
+                stripColor = R.color.status_on_track;
             } else {
                 tvStatus.setBackgroundResource(R.drawable.badge_todo);
+                stripColor = R.color.status_todo;
+            }
+            if (statusStrip != null) {
+                statusStrip.setBackgroundColor(ContextCompat.getColor(itemView.getContext(), stripColor));
             }
 
             if (task.isCompleted()) {

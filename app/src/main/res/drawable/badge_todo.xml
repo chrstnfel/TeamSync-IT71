@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status badge for "To Do" tasks -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/gray_medium" />
-    <corners android:radius="12dp" />
+<!-- Status badge: To Do -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/status_todo" />
+    <corners android:radius="100dp" />
 </shape>

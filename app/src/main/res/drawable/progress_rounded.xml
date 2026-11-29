@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded track and gradient fill for progress bars -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape><solid android:color="#E9ECF5" /><corners android:radius="100dp" /></shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip><shape><gradient android:startColor="@color/accent" android:endColor="#22C55E" /><corners android:radius="100dp" /></shape></clip>
+    </item>
+</layer-list>

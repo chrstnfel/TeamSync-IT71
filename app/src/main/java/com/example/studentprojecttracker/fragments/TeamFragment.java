@@ -524,10 +524,13 @@ public class TeamFragment extends Fragment {
                     Log.d("TeamFragment", "  ✓ Using name from Firestore: " + displayName);
                 }
 
+                // Match tasks with the email from the project's member list: an older
+                // profile may have no email saved, which would count 0 tasks for this member.
+                String email = memberId != null ? memberId : user.getEmail();
                 TeamMember member = new TeamMember(
                         user.getUserId(),
                         displayName,
-                        user.getEmail()
+                        email
                 );
                 member.setPhotoUrl(user.getPhotoUrl());
 

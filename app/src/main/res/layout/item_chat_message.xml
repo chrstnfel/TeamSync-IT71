@@ -3,7 +3,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
 
     <LinearLayout
         android:id="@+id/messageContainer"
@@ -11,16 +12,17 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
+        <!-- Bubble background and text colour are set by ChatAdapter -->
         <TextView
             android:id="@+id/textMessage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#000"
+            android:textColor="@color/text_primary"
             android:textSize="15sp"
-            android:maxWidth="260dp"
-            android:padding="8dp"
-            android:background="@drawable/bg_chat_receiver"
-            />
+            android:lineSpacingExtra="2dp"
+            android:maxWidth="270dp"
+            android:elevation="1dp"
+            android:background="@drawable/bg_chat_receiver" />
     </LinearLayout>
 
 </LinearLayout>

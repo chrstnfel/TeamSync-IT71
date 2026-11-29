@@ -1,33 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- TEAMSYNC palette, shared with the web client (web/css/style.css). -->
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="gray_light">#F5F5F5</color>
-    <color name="gray_medium">#9E9E9E</color>
-    <color name="gray_dark">#424242</color>
-    
-    <!-- Priority Colors -->
-    <color name="priority_high">#FFB74D</color>
-    <color name="priority_medium">#FFF176</color>
-    <color name="priority_low">#81D4FA</color>
-    
-    <!-- Status Colors -->
-    <color name="status_ahead">#81C784</color>
-    <color name="status_on_track">#64B5F6</color>
-    
-    <!-- Theme Colors -->
+    <color name="gray_light">#F1F5F9</color>
+    <color name="gray_medium">#94A3B8</color>
+    <color name="gray_dark">#334155</color>
+
+    <!-- Priority colours (badges, white text) -->
+    <color name="priority_high">#DC2626</color>
+    <color name="priority_medium">#D97706</color>
+    <color name="priority_low">#64748B</color>
+
+    <!-- Status colours (badges, white text) -->
+    <color name="status_ahead">#16A34A</color>
+    <color name="status_on_track">#2563EB</color>
+    <color name="status_behind">#D97706</color>
+    <color name="status_todo">#64748B</color>
+
+    <!-- Brand -->
     <color name="primary">#040037</color>
-    <color name="primary_dark">#1E1E1E</color>
-    <color name="accent">#2196F3</color>
-    
-    <!-- Background Colors -->
-    <color name="background">#FFFFFF</color>
-    <color name="card_background">#B8CFFF</color>
-    <color name="card_background2">#B8E4FF</color>
-    <color name="card_background_task">#FFFAF1</color>
-    
-    <!-- Text Colors -->
-    <color name="text_primary">#000000</color>
-    <color name="text_secondary">#757575</color>
-    <color name="text_hint">#BDBDBD</color>
+    <color name="primary_dark">#02001F</color>
+    <color name="primary_2">#1B1F6B</color>
+    <color name="accent">#4F6BED</color>
+    <color name="accent_soft">#EEF1FE</color>
+
+    <!-- Surfaces -->
+    <color name="background">#F4F6FB</color>
+    <color name="card_background">#FFFFFF</color>
+    <color name="card_background2">#FFFFFF</color>
+    <color name="card_background_task">#FFFBF2</color>
+    <color name="line">#E4E7F0</color>
+    <color name="input_fill">#FBFCFE</color>
+
+    <!-- Text -->
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="text_hint">#94A3B8</color>
 </resources>

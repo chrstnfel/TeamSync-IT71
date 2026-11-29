@@ -1,18 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-
-    <solid android:color="#ECECEC"/> <!-- light grey, so it shows on the white chat background -->
-
-    <corners
-        android:topLeftRadius="16dp"
-        android:topRightRadius="16dp"
-        android:bottomLeftRadius="4dp"
-        android:bottomRightRadius="16dp" />
-
-    <padding
-        android:left="12dp"
-        android:top="8dp"
-        android:right="12dp"
-        android:bottom="8dp" />
+<!-- Other people's chat messages: white card with a thin border -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/white" />
+    <stroke android:width="1dp" android:color="@color/line" />
+    <corners android:topLeftRadius="18dp" android:topRightRadius="18dp"
+        android:bottomLeftRadius="5dp" android:bottomRightRadius="18dp" />
+    <padding android:left="14dp" android:top="9dp" android:right="14dp" android:bottom="9dp" />
 </shape>

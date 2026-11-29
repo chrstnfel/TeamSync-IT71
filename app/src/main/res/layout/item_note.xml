@@ -5,7 +5,7 @@
     android:layout_margin="8dp"
     android:elevation="6dp"
     android:padding="16dp"
-    app:cardCornerRadius="25dp">
+    app:cardCornerRadius="18dp">
 
     <RelativeLayout
         android:layout_width="match_parent"
