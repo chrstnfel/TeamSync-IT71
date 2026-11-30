@@ -503,9 +503,12 @@ function tasksTab({ body, getProject, isManager, add }) {
       data-status="${s}" aria-pressed="${statusFilter === s}" title="${statusFilter === s ? "Show all tasks" : `Show only ${s} tasks`}">
       <b>${count(s)}</b>${s}</button>`;
     const summary = body.querySelector("#summary");
-    summary.innerHTML = chip(C.STATUS_TODO, "todo") + chip(C.STATUS_IN_PROGRESS, "progress") + chip(C.STATUS_DONE, "done");
+    const allChip = `<button type="button" class="stat-chip all ${statusFilter ? "" : "active"}" data-status=""
+      aria-pressed="${!statusFilter}" title="Show all tasks"><b>${inView.length}</b>All</button>`;
+    summary.innerHTML = allChip + chip(C.STATUS_TODO, "todo") + chip(C.STATUS_IN_PROGRESS, "progress") + chip(C.STATUS_DONE, "done");
     summary.querySelectorAll("button[data-status]").forEach((b) => (b.onclick = () => {
-      statusFilter = statusFilter === b.dataset.status ? null : b.dataset.status;
+      const s = b.dataset.status || null;   // "All" clears the filter
+      statusFilter = s && statusFilter !== s ? s : null;
       render();
     }));
     const shown = statusFilter ? inView.filter((t) => statusOf(t) === statusFilter) : inView;

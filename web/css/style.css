@@ -300,6 +300,8 @@ button.stat-chip { font: inherit; font-size: 13px; font-weight: 600; cursor: poi
   transition: background .15s, border-color .15s, color .15s, box-shadow .15s; }
 button.stat-chip:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
 button.stat-chip.active b { color: inherit; }
+.stat-chip.all b { color: var(--brand); }
+button.stat-chip.all.active { color: #fff; background: var(--brand); border-color: var(--brand); }
 button.stat-chip.todo.active { color: #fff; background: var(--todo); border-color: var(--todo); }
 button.stat-chip.progress.active { color: #fff; background: var(--progress); border-color: var(--progress); }
 button.stat-chip.done.active { color: #fff; background: var(--done); border-color: var(--done); }
