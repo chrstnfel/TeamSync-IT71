@@ -145,6 +145,21 @@ export async function createProject(name, courseCode, dueDate) {
   await batch.commit();
 }
 
+/** Edit project details (Project Manager only, enforced by the rules), same fields as Android. */
+export async function updateProject(pid, { name, courseCode, dueDate }) {
+  const opId = newOpId();
+  const batch = writeBatch(db);
+  batch.update(projectRef(pid), {
+    projectName: name,
+    courseCode,
+    dueDate, // "M/d/yyyy", same text format as Android
+    updatedAt: Date.now(),
+    lastOpId: opId,
+  });
+  addLog(batch, pid, opId, C.ACTION_PROJECT_UPDATED, C.TARGET_PROJECT, pid);
+  await batch.commit();
+}
+
 /** T3 Invite a member (memberIds) or teacher (mentorIds) by email. */
 export async function invite(project, email, asTeacher) {
   const e = normalizeEmail(email);
@@ -208,6 +223,33 @@ export async function setTaskStatus(pid, taskId, status) {
     lastOpId: opId,
   });
   addLog(batch, pid, opId, C.ACTION_TASK_STATUS_CHANGED, C.TARGET_TASK, taskId);
+  await batch.commit();
+}
+
+/** Edit a task's details (Project Manager only, enforced by the rules); status is unchanged. */
+export async function updateTask(pid, taskId, { title, description, assignedTo, priority, dueISO }) {
+  const opId = newOpId();
+  const [y, m, d] = dueISO.split("-").map(Number);
+  const batch = writeBatch(db);
+  batch.update(doc(db, C.PROJECTS, pid, C.TASKS, taskId), {
+    title,
+    description: description || "",
+    priority: priority || "Medium",
+    assignedTo: normalizeEmail(assignedTo),
+    dueDate: Timestamp.fromDate(new Date(y, m - 1, d)),
+    updatedAt: Date.now(),
+    lastOpId: opId,
+  });
+  addLog(batch, pid, opId, C.ACTION_TASK_UPDATED, C.TARGET_TASK, taskId);
+  await batch.commit();
+}
+
+/** Delete a task (Project Manager only, enforced by the rules), logged in the same batch (same as Android). */
+export async function deleteTask(pid, taskId) {
+  const opId = newOpId();
+  const batch = writeBatch(db);
+  batch.delete(doc(db, C.PROJECTS, pid, C.TASKS, taskId));
+  addLog(batch, pid, opId, C.ACTION_TASK_DELETED, C.TARGET_TASK, taskId);
   await batch.commit();
 }
 

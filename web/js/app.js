@@ -53,7 +53,43 @@ const ICONS = {
   mail: "M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z",
   feedback: "M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z",
   chart: "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z",
+  trash: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+  edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
 };
+
+/** Date -> "yyyy-mm-dd" (local) for <input type="date">. */
+const toISODate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** "M/d/yyyy" (project due date text) -> "yyyy-mm-dd". */
+function appDateToISO(s) {
+  const m = String(s || "").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return m ? `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : "";
+}
+
+/** Styled yes/no dialog; resolves true when the user confirms. */
+function confirmDialog({ title, message, ok = "Delete" }) {
+  return new Promise((resolve) => {
+    const wrap = document.createElement("div");
+    wrap.className = "modal-backdrop";
+    wrap.innerHTML = `
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+        <span class="tile danger">${icon("trash", "")}</span>
+        <h3 id="mTitle">${esc(title)}</h3>
+        <p class="muted">${esc(message)}</p>
+        <div class="row" style="justify-content:flex-end;margin-top:6px">
+          <button type="button" class="secondary" data-a="cancel">Cancel</button>
+          <button type="button" class="danger" data-a="ok">${esc(ok)}</button>
+        </div>
+      </div>`;
+    const close = (v) => { wrap.remove(); document.removeEventListener("keydown", onKey); resolve(v); };
+    const onKey = (e) => { if (e.key === "Escape") close(false); };
+    wrap.onclick = (e) => { if (e.target === wrap) close(false); };
+    wrap.querySelector('[data-a="cancel"]').onclick = () => close(false);
+    wrap.querySelector('[data-a="ok"]').onclick = () => close(true);
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(wrap);
+    wrap.querySelector('[data-a="cancel"]').focus();
+  });
+}
 const icon = (name, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 const AVATAR_COLORS = ["#4F6BED", "#0EA5E9", "#14B8A6", "#22C55E", "#F59E0B", "#EF4444", "#EC4899", "#8B5CF6", "#1B1F6B"];
 function initials(name) {
@@ -266,8 +302,11 @@ function showProject(initial) {
   let role = projectRole(project, api.me());
   titleEl.textContent = "TEAMSYNC";   // the project name is shown in the project banner
 
-  // Keep membership/roles up to date while the project is open
-  unsubs.push(api.watchProject(project.id, (p) => { project = p; role = projectRole(p, api.me()); }, showError));
+  // Keep membership/roles and the banner up to date while the project is open
+  unsubs.push(api.watchProject(project.id, (p) => {
+    project = p; role = projectRole(p, api.me());
+    refreshProjectHead(() => project, role);
+  }, showError));
 
   document.body.classList.remove("auth-mode");
   if (role === C.ROLE_TEACHER) return showTeacherView(() => project);
@@ -294,19 +333,73 @@ function showProject(initial) {
   };
   view.querySelectorAll(".tab").forEach((x) => (x.onclick = () => open(x.dataset.t)));
   unsubs.push(() => tabUnsubs.forEach((u) => u && u()));
+  refreshProjectHead(() => project, role);
   open("tasks");
 }
 
 /** Banner at the top of a project: course, due date, name and the user's role. */
 function projectHead(project, role) {
+  const canEdit = role === C.ROLE_MANAGER;
   return `
-    <div class="proj-head fade-in">
+    <div class="proj-head fade-in" id="projHead">
       <div>
         <div class="eyebrow"><span>${esc(project.courseCode || "")}</span>${project.dueDate ? `<span>· Due ${esc(project.dueDate)}</span>` : ""}</div>
         <h2>${esc(project.projectName)}</h2>
       </div>
-      <span class="badge role">${esc(roleLabel(role))}</span>
+      <div class="head-right">
+        <span class="badge role">${esc(roleLabel(role))}</span>
+        ${canEdit ? `<button type="button" class="icon-act" id="btnEditProject" title="Edit project" aria-label="Edit project">${icon("edit", "")}</button>` : ""}
+      </div>
     </div>`;
+}
+
+/** Re-draws the banner (after an edit from this or the other client) and wires its edit button. */
+function refreshProjectHead(getProject, role) {
+  const old = view.querySelector("#projHead");
+  if (!old) return;
+  old.outerHTML = projectHead(getProject(), role).replace("proj-head fade-in", "proj-head");
+  const btn = view.querySelector("#btnEditProject");
+  if (btn) btn.onclick = () => editProjectDialog(getProject());
+}
+
+/** Project Manager edits the project name, course code and due date (logged as project_updated). */
+function editProjectDialog(project) {
+  const wrap = document.createElement("div");
+  wrap.className = "modal-backdrop";
+  wrap.innerHTML = `
+    <form class="modal" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+      <span class="tile">${icon("edit", "")}</span>
+      <h3 id="pTitle">Edit project</h3>
+      <label>Project name<input name="name" required maxlength="120" value="${esc(project.projectName || "")}"></label>
+      <label>Course code<input name="code" required maxlength="40" value="${esc(project.courseCode || "")}"></label>
+      <label>Due date<input name="due" type="date" required value="${esc(appDateToISO(project.dueDate))}"></label>
+      <div class="row" style="justify-content:flex-end;margin-top:6px">
+        <button type="button" class="secondary" data-a="cancel">Cancel</button>
+        <button class="primary">Save changes</button>
+      </div>
+    </form>`;
+  const form = wrap.querySelector("form");
+  const close = () => { wrap.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  wrap.onclick = (e) => { if (e.target === wrap) close(); };
+  wrap.querySelector('[data-a="cancel"]').onclick = close;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector("button.primary");
+    btn.disabled = true;
+    try {
+      await api.updateProject(project.id, {
+        name: form.elements["name"].value.trim(),
+        courseCode: form.elements["code"].value.trim(),
+        dueDate: toAppDate(form.elements["due"].value),
+      });
+      close();
+      showBanner("Project details were updated.");
+    } catch (err) { showError(err); btn.disabled = false; }
+  };
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(wrap);
+  form.elements["name"].focus();
 }
 
 // ----- S4 / S5 Tasks (M3) -----
@@ -315,11 +408,13 @@ function tasksTab({ body, getProject, isManager, add }) {
   const members = (project.memberIds || []).map(normalizeEmail);
   let filter = "mine";
   let tasks = [];
+  let editingId = null;          // task being edited in the form, if any
+  let openEdit = () => {};       // set below for the Project Manager
 
   body.innerHTML = `
     ${isManager() ? `
     <form id="fTask" class="panel hidden fade-in">
-      <div class="panel-title"><span class="tile">${icon("add", "")}</span>New task</div>
+      <div class="panel-title"><span class="tile" id="taskFormIcon">${icon("add", "")}</span><span id="taskFormTitle">New task</span></div>
       <label>Title<input name="title" placeholder="What needs to be done?" required maxlength="200"></label>
       <label>Description<textarea name="description" placeholder="Details (optional)"></textarea></label>
       <div class="fields">
@@ -329,7 +424,7 @@ function tasksTab({ body, getProject, isManager, add }) {
           <option>Low</option><option selected>Medium</option><option>High</option></select></label>
         <label>Due date<input name="due" type="date" required></label>
       </div>
-      <div class="row"><button class="primary">Save task</button>
+      <div class="row"><button class="primary" id="btnTaskSave">Save task</button>
         <button type="button" id="btnTaskCancel" class="secondary">Cancel</button></div>
     </form>` : ""}
     <div class="toolbar">
@@ -350,21 +445,49 @@ function tasksTab({ body, getProject, isManager, add }) {
         `<option value="${esc(m)}">${esc(n)}</option>`).join(""));
     });
     const fTask = body.querySelector("#fTask");
-    body.querySelector("#btnTaskNew").onclick = () => { fTask.classList.toggle("hidden"); fTask.elements["title"].focus(); };
-    body.querySelector("#btnTaskCancel").onclick = () => fTask.classList.add("hidden");
+    // The same form creates a task or edits one (editingId set)
+    const setMode = (task) => {
+      editingId = task ? task.id : null;
+      body.querySelector("#taskFormTitle").textContent = task ? "Edit task" : "New task";
+      body.querySelector("#taskFormIcon").innerHTML = icon(task ? "edit" : "add", "");
+      body.querySelector("#btnTaskSave").textContent = task ? "Save changes" : "Save task";
+    };
+    openEdit = (task) => {
+      setMode(task);
+      fTask.reset();
+      const el = fTask.elements;
+      el["title"].value = task.title || "";
+      el["description"].value = task.description || "";
+      el["assignedTo"].value = normalizeEmail(task.assignedTo) || "";
+      el["priority"].value = task.priority || "Medium";
+      el["due"].value = task.due ? toISODate(task.due) : "";
+      fTask.classList.remove("hidden");
+      fTask.scrollIntoView({ behavior: "smooth", block: "start" });
+      el["title"].focus();
+    };
+    body.querySelector("#btnTaskNew").onclick = () => {
+      const wasEditing = editingId !== null;
+      setMode(null); fTask.reset();
+      if (wasEditing) fTask.classList.remove("hidden"); else fTask.classList.toggle("hidden");
+      fTask.elements["title"].focus();
+    };
+    body.querySelector("#btnTaskCancel").onclick = () => { fTask.classList.add("hidden"); setMode(null); fTask.reset(); };
     fTask.onsubmit = async (e) => {
       e.preventDefault();
       const f = new FormData(fTask);
+      const data = {
+        title: f.get("title").trim(),
+        description: f.get("description").trim(),
+        assignedTo: f.get("assignedTo"),
+        priority: f.get("priority"),
+        dueISO: f.get("due"),
+      };
       try {
-        await api.createTask(project.id, {
-          title: f.get("title").trim(),
-          description: f.get("description").trim(),
-          assignedTo: f.get("assignedTo"),
-          priority: f.get("priority"),
-          dueISO: f.get("due"),
-        });
+        if (editingId) { await api.updateTask(project.id, editingId, data); showBanner(`"${data.title}" was updated.`); }
+        else await api.createTask(project.id, data);
         fTask.reset();
         fTask.classList.add("hidden");
+        setMode(null);
       } catch (err) { showError(err); }
     };
   }
@@ -400,7 +523,11 @@ function tasksTab({ body, getProject, isManager, add }) {
         </div>
         ${isManager()
           ? `<select class="${sc}" data-id="${esc(t.id)}" title="Change status" aria-label="Status of ${esc(t.title)}">${TASK_STATUSES.map((s) =>
-              `<option ${s === t.status ? "selected" : ""}>${s}</option>`).join("")}</select>`
+              `<option ${s === t.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+            <span class="task-actions">
+              <button type="button" class="icon-act" data-edit="${esc(t.id)}" title="Edit task" aria-label="Edit ${esc(t.title)}">${icon("edit", "")}</button>
+              <button type="button" class="icon-act icon-del" data-del="${esc(t.id)}" title="Delete task" aria-label="Delete ${esc(t.title)}">${icon("trash", "")}</button>
+            </span>`
           : `<span class="badge ${sc}">${esc(t.status || C.STATUS_TODO)}</span>`}
       </div>`;
     }).join("");
@@ -408,6 +535,25 @@ function tasksTab({ body, getProject, isManager, add }) {
     // NFR-07: only the Project Manager marks status
     box.querySelectorAll("select[data-id]").forEach((s) => (s.onchange = async () => {
       try { await api.setTaskStatus(project.id, s.dataset.id, s.value); } catch (err) { showError(err); render(); }
+    }));
+
+    box.querySelectorAll("button[data-edit]").forEach((b) => (b.onclick = () => {
+      const t = tasks.find((x) => x.id === b.dataset.edit);
+      if (t) openEdit(t);
+    }));
+
+    // Project Manager only (also enforced by the Security Rules); logged as task_deleted
+    box.querySelectorAll("button[data-del]").forEach((b) => (b.onclick = async () => {
+      const t = tasks.find((x) => x.id === b.dataset.del);
+      if (!t) return;
+      const yes = await confirmDialog({
+        title: `Delete "${t.title}"?`,
+        message: "The task is removed for everyone in the project. This cannot be undone.",
+      });
+      if (!yes) return;
+      b.disabled = true;
+      try { await api.deleteTask(project.id, t.id); showBanner(`"${t.title}" was deleted.`); }
+      catch (err) { showError(err); b.disabled = false; }
     }));
   };
 
