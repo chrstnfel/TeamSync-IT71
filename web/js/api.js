@@ -375,6 +375,19 @@ export async function uploadFile(pid, file) {
 }
 
 /** Joins an uploaded file's chunks back into a Blob for download. */
+/** Delete a shared file: its chunks, its record and a file_deleted log entry in one batch.
+ *  Allowed for the member who shared it and for the Project Manager (Security Rules). */
+export async function deleteFile(pid, f) {
+  const chunks = f.kind === C.KIND_UPLOAD
+    ? await getDocs(collection(db, C.PROJECTS, pid, C.FILES, f.id, C.CHUNKS)) : { docs: [] };
+  const opId = newOpId();
+  const batch = writeBatch(db);
+  chunks.docs.forEach((d) => batch.delete(d.ref));
+  batch.delete(doc(db, C.PROJECTS, pid, C.FILES, f.id));
+  addLog(batch, pid, opId, C.ACTION_FILE_DELETED, C.TARGET_FILE, f.id);
+  await batch.commit();
+}
+
 export async function downloadFile(pid, f) {
   const s = await getDocs(query(collection(db, C.PROJECTS, pid, C.FILES, f.id, C.CHUNKS), orderBy("index")));
   const parts = s.docs.map((d) => d.data().data.toUint8Array());

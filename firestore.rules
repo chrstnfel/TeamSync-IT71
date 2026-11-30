@@ -196,10 +196,17 @@ service cloud.firestore {
           && request.resource.data.uploadedAt == request.time
           && (validUpload(request.resource.data) || validLink(request.resource.data))
           && logWrittenWith(projectId);
-        allow update, delete: if false;
+        allow update: if false;
+        // A shared file can be removed by the member who shared it or by the
+        // Project Manager (the client deletes the record, its chunks and
+        // writes a file_deleted log entry in one batch).
+        allow delete: if signedIn()
+          && isStudentOf(projectData(projectId))
+          && (resource.data.uploadedBy == me() || isManagerOf(projectData(projectId)));
 
         // Parts of an uploaded file. Written only in the same batch as the
-        // file record, by the same member; never changed afterwards.
+        // file record, by the same member; never changed afterwards. Deleted
+        // together with the file record by the same people who may delete it.
         match /chunks/{chunkId} {
           allow read: if signedIn() && isStudentOf(projectData(projectId));
           allow create: if signedIn()
@@ -212,7 +219,11 @@ service cloud.firestore {
             && chunkId == string(request.resource.data.index)
             && request.resource.data.data is bytes
             && request.resource.data.data.size() <= 921600;
-          allow update, delete: if false;
+          allow update: if false;
+          allow delete: if signedIn()
+            && isStudentOf(projectData(projectId))
+            && (get(/databases/$(database)/documents/projects/$(projectId)/files/$(fileId)).data.uploadedBy == me()
+                || isManagerOf(projectData(projectId)));
         }
       }
 

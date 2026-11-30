@@ -50,6 +50,7 @@ export const C = {
   KIND_LINK: "link",
   CHUNKS: "chunks",
   ACTION_FILE_UPLOADED: "file_uploaded",
+  ACTION_FILE_DELETED: "file_deleted",
   MAX_UPLOAD_BYTES: 5 * 1024 * 1024,
   CHUNK_BYTES: 900 * 1024,
 

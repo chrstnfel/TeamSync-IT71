@@ -616,7 +616,7 @@ function chatTab({ body, getProject, add }) {
 
 // ----- S7 Files (M5) -----
 // Files are shared as links because Cloud Storage for Firebase needs the Blaze plan.
-function filesTab({ body, getProject, add }) {
+function filesTab({ body, getProject, isManager, add }) {
   const project = getProject();
   body.innerHTML = `
     <div class="two-col">
@@ -680,12 +680,30 @@ function filesTab({ body, getProject, add }) {
       const open = x.kind === C.KIND_UPLOAD
         ? `<button class="secondary" data-id="${esc(x.id)}">${icon("download", "")}Download</button>`
         : `<a class="secondary" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${icon("open", "i")}Open</a>`;
+      // The member who shared it or the Project Manager may delete it (Security Rules)
+      const canDelete = !x.pending && (normalizeEmail(x.uploadedBy) === api.me() || isManager());
       return `<div class="card file fade-in">
         ${fileTile(x)}
         <div class="info"><b>${esc(x.fileName)}</b><div class="muted">${info}</div></div>
         ${open}
+        ${canDelete ? `<button type="button" class="icon-act icon-del" data-delfile="${esc(x.id)}" title="Delete file" aria-label="Delete ${esc(x.fileName)}">${icon("trash", "")}</button>` : ""}
       </div>`;
     }).join("") : `<p class="empty">No files shared yet. Upload a file or share a link above.</p>`;
+
+    box.querySelectorAll("button[data-delfile]").forEach((b) => (b.onclick = async () => {
+      const x = files.find((y) => y.id === b.dataset.delfile);
+      if (!x) return;
+      const yes = await confirmDialog({
+        title: `Delete "${x.fileName}"?`,
+        message: x.kind === C.KIND_UPLOAD
+          ? "The file is removed for everyone in the project. This cannot be undone."
+          : "The link is removed from the project. The file in Google Drive (or similar) is not deleted.",
+      });
+      if (!yes) return;
+      b.disabled = true;
+      try { await api.deleteFile(project.id, x); showBanner(`"${x.fileName}" was deleted.`); }
+      catch (err) { showError(err); b.disabled = false; }
+    }));
 
     box.querySelectorAll("button[data-id]").forEach((b) => (b.onclick = async () => {
       const x = files.find((y) => y.id === b.dataset.id);
