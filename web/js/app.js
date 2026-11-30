@@ -407,6 +407,7 @@ function tasksTab({ body, getProject, isManager, add }) {
   const project = getProject();
   const members = (project.memberIds || []).map(normalizeEmail);
   let filter = "mine";
+  let statusFilter = null;       // To Do / In Progress / Done chip, or null for all
   let tasks = [];
   let editingId = null;          // task being edited in the form, if any
   let openEdit = () => {};       // set below for the Project Manager
@@ -494,17 +495,28 @@ function tasksTab({ body, getProject, isManager, add }) {
 
   const render = async () => {
     const me = api.me();
-    const shown = filter === "mine" ? tasks.filter((t) => normalizeEmail(t.assignedTo) === me) : tasks;
-    const count = (s) => shown.filter((t) => (t.status || C.STATUS_TODO) === s).length;
-    body.querySelector("#summary").innerHTML =
-      `<span class="stat-chip todo"><b>${count(C.STATUS_TODO)}</b>To Do</span>` +
-      `<span class="stat-chip progress"><b>${count(C.STATUS_IN_PROGRESS)}</b>In Progress</span>` +
-      `<span class="stat-chip done"><b>${count(C.STATUS_DONE)}</b>Done</span>`;
+    const inView = filter === "mine" ? tasks.filter((t) => normalizeEmail(t.assignedTo) === me) : tasks;
+    const statusOf = (t) => t.status || C.STATUS_TODO;
+    const count = (s) => inView.filter((t) => statusOf(t) === s).length;
+    // Status chips are toggle filters; the counts always describe the whole view
+    const chip = (s, cls) => `<button type="button" class="stat-chip ${cls} ${statusFilter === s ? "active" : ""}"
+      data-status="${s}" aria-pressed="${statusFilter === s}" title="${statusFilter === s ? "Show all tasks" : `Show only ${s} tasks`}">
+      <b>${count(s)}</b>${s}</button>`;
+    const summary = body.querySelector("#summary");
+    summary.innerHTML = chip(C.STATUS_TODO, "todo") + chip(C.STATUS_IN_PROGRESS, "progress") + chip(C.STATUS_DONE, "done");
+    summary.querySelectorAll("button[data-status]").forEach((b) => (b.onclick = () => {
+      statusFilter = statusFilter === b.dataset.status ? null : b.dataset.status;
+      render();
+    }));
+    const shown = statusFilter ? inView.filter((t) => statusOf(t) === statusFilter) : inView;
 
     const box = body.querySelector("#tasks");
     const gen = String(Number(box.dataset.gen || 0) + 1);
     box.dataset.gen = gen;
-    if (!shown.length) { box.innerHTML = `<p class="empty">No tasks here.</p>`; return; }
+    if (!shown.length) {
+      box.innerHTML = `<p class="empty">${statusFilter ? `No ${esc(statusFilter)} tasks here.` : "No tasks here."}</p>`;
+      return;
+    }
     const names = await Promise.all(shown.map((t) => api.nameOf(t.assignedTo)));
     if (box.dataset.gen !== gen) return;   // a newer snapshot has been drawn
     box.innerHTML = shown.map((t, i) => {

@@ -296,6 +296,13 @@ a { color: var(--accent); }
 .stat-chip.todo b { color: var(--todo); }
 .stat-chip.progress b { color: var(--progress); }
 .stat-chip.done b { color: var(--done); }
+button.stat-chip { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s; }
+button.stat-chip:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+button.stat-chip.active b { color: inherit; }
+button.stat-chip.todo.active { color: #fff; background: var(--todo); border-color: var(--todo); }
+button.stat-chip.progress.active { color: #fff; background: var(--progress); border-color: var(--progress); }
+button.stat-chip.done.active { color: #fff; background: var(--done); border-color: var(--done); }
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 14px; }
 .toolbar select { width: auto; padding: 8px 12px; font-weight: 600; font-size: 13.5px; }
 
