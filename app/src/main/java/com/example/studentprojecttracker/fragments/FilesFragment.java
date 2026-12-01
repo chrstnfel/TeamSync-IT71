@@ -200,6 +200,25 @@ public class FilesFragment extends Fragment {
         }
     }
 
+    /** Same wording as the web; a link only removes the link, not the Drive file. */
+    private void confirmDeleteFile(FileModel file) {
+        if (getContext() == null || currentProject == null) return;
+        String msg = file.isUpload()
+                ? "The file is removed for everyone in the project. This cannot be undone."
+                : "The link is removed from the project. The file in Google Drive (or similar) is not deleted.";
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Delete \"" + file.getName() + "\"?")
+                .setMessage(msg)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete", (d, w) ->
+                        firestoreHelper.deleteFile(currentProject.getProjectId(), file, (success, message) -> postToUi(() -> {
+                            if (getContext() == null) return;
+                            Toast.makeText(getContext(), success ? "\"" + file.getName() + "\" was deleted" : "Not deleted: " + message,
+                                    Toast.LENGTH_SHORT).show();
+                        })))
+                .show();
+    }
+
     private void postToUi(Runnable r) {
         if (getActivity() != null) getActivity().runOnUiThread(() -> { if (isAdded()) r.run(); });
     }
@@ -222,6 +241,21 @@ public class FilesFragment extends Fragment {
         uploadButton.setOnClickListener(v -> filePicker.launch(new String[]{"*/*"}));
 
         fileAdapter = new FileAdapter(fileList, this::openUploadedFile);
+        fileAdapter.setOnFileDeleteListener(new FileAdapter.OnFileDeleteListener() {
+            @Override
+            public boolean canDelete(FileModel file) {
+                // The member who shared it, or the Project Manager (also enforced by the Security Rules)
+                FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                String me = user != null ? DataContract.normalizeEmail(user.getEmail()) : null;
+                if (me == null || currentProject == null) return false;
+                return me.equals(DataContract.normalizeEmail(file.getUploadedBy())) || currentProject.isLeader(me);
+            }
+
+            @Override
+            public void onDelete(FileModel file) {
+                confirmDeleteFile(file);
+            }
+        });
         filesRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         filesRecyclerView.setAdapter(fileAdapter);
         return view;

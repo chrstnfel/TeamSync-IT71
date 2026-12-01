@@ -109,6 +109,7 @@ public final class DataContract {
     public static final String FILE_SIZE = "sizeBytes";         // upload only
     public static final String FILE_CHUNK_COUNT = "chunkCount"; // upload only
     public static final String ACTION_FILE_UPLOADED = "file_uploaded";
+    public static final String ACTION_FILE_DELETED = "file_deleted";
 
     // projects/{projectId}/files/{fileId}/chunks/{index}: part of an uploaded file
     public static final String CHUNKS = "chunks";

@@ -70,6 +70,21 @@
             android:contentDescription="Download"
             android:clickable="true"
             android:focusable="true" />
+
+        <!-- Delete (shown to the member who shared it and to the Project Manager) -->
+        <ImageView
+            android:id="@+id/btnDeleteFile"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:padding="9dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_delete"
+            app:tint="@color/text_secondary"
+            android:contentDescription="Delete file"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

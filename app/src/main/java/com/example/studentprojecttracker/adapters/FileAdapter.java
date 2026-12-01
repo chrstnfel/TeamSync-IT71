@@ -31,6 +31,18 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
         void onOpen(FileModel file);
     }
 
+    /** Who may delete a file, and what happens when they tap delete (set by the fragment). */
+    public interface OnFileDeleteListener {
+        boolean canDelete(FileModel file);
+        void onDelete(FileModel file);
+    }
+
+    private OnFileDeleteListener deleteListener;
+
+    public void setOnFileDeleteListener(OnFileDeleteListener listener) {
+        this.deleteListener = listener;
+    }
+
     public FileAdapter(List<FileModel> fileList) {
         this.fileList = fileList;
     }
@@ -76,6 +88,10 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
         };
         holder.itemView.setOnClickListener(open);
         holder.btnDownload.setOnClickListener(open);
+
+        boolean canDelete = deleteListener != null && !file.isPending() && deleteListener.canDelete(file);
+        holder.btnDeleteFile.setVisibility(canDelete ? View.VISIBLE : View.GONE);
+        holder.btnDeleteFile.setOnClickListener(canDelete ? v -> deleteListener.onDelete(file) : null);
     }
 
     @Override
@@ -105,6 +121,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
         TextView tvFileName;
         TextView tvFileInfo;
         ImageView btnDownload;
+        ImageView btnDeleteFile;
 
         public FileViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -112,6 +129,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
             tvFileName = itemView.findViewById(R.id.tvFileName);
             tvFileInfo = itemView.findViewById(R.id.tvFileInfo);
             btnDownload = itemView.findViewById(R.id.btnDownload);
+            btnDeleteFile = itemView.findViewById(R.id.btnDeleteFile);
         }
     }
 }

@@ -103,6 +103,23 @@
     </style>
     <style name="EditTextStyle" parent="TeamSync.TextInput" />
 
+    <!-- Status filter chip on the Tasks tab (selected state is set in TasksFragment) -->
+    <style name="TeamSync.FilterChip" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:background">@drawable/bg_chip_outline</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/gray_dark</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
     <!-- Small "chip" label used for badges -->
     <style name="TeamSync.Chip" parent="">
         <item name="android:textColor">@color/white</item>

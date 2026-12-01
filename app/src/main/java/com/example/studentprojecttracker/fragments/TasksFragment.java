@@ -47,6 +47,9 @@ public class TasksFragment extends Fragment {
 
     private Spinner spinnerTaskView;
     private android.widget.TextView tvStatusSummary;
+    // Status filter chips (same behaviour as the web): null = All
+    private android.widget.TextView chipAll, chipTodo, chipProgress, chipDone;
+    private String statusFilter = null;
     private RecyclerView tasksRecyclerView;
     private MaterialButton addTaskButton;
     private TaskAdapter taskAdapter;
@@ -176,6 +179,14 @@ public class TasksFragment extends Fragment {
     private void initializeViews(View view) {
         spinnerTaskView = view.findViewById(R.id.spinnerTaskView);
         tvStatusSummary = view.findViewById(R.id.tvStatusSummary);
+        chipAll = view.findViewById(R.id.chipAll);
+        chipTodo = view.findViewById(R.id.chipTodo);
+        chipProgress = view.findViewById(R.id.chipProgress);
+        chipDone = view.findViewById(R.id.chipDone);
+        chipAll.setOnClickListener(v -> setStatusFilter(null));
+        chipTodo.setOnClickListener(v -> setStatusFilter(DataContract.STATUS_TODO));
+        chipProgress.setOnClickListener(v -> setStatusFilter(DataContract.STATUS_IN_PROGRESS));
+        chipDone.setOnClickListener(v -> setStatusFilter(DataContract.STATUS_DONE));
         tasksRecyclerView = view.findViewById(R.id.tasksRecyclerView);
         addTaskButton = view.findViewById(R.id.addTaskButton);
 
@@ -247,6 +258,17 @@ public class TasksFragment extends Fragment {
 
                     @Override
                     public void onTaskDelete(Task task, int position) {
+                        if (!isAdded() || getContext() == null) return;
+                        // Ask first, the same as the web client
+                        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                                .setTitle("Delete \"" + task.getTaskName() + "\"?")
+                                .setMessage("The task is removed for everyone in the project. This cannot be undone.")
+                                .setNegativeButton("Cancel", null)
+                                .setPositiveButton("Delete", (d, w) -> deleteTaskConfirmed(task))
+                                .show();
+                    }
+
+                    private void deleteTaskConfirmed(Task task) {
                         if (!isAdded() || getContext() == null) return;
 
                         progressDialog.setMessage("Deleting task...");
@@ -452,27 +474,36 @@ public class TasksFragment extends Fragment {
         return email != null ? email : "Unknown";
     }
 
-    private void filterTasks() {
-        filteredTasks.clear();
+    /** Tapping a chip filters by that status; tapping it again (or All) shows every task. */
+    private void setStatusFilter(String status) {
+        statusFilter = (status == null || status.equals(statusFilter)) ? null : status;
+        filterTasks();
+    }
 
+    private static String statusOf(Task task) {
+        return task.getStatus() != null ? task.getStatus() : DataContract.STATUS_TODO;
+    }
+
+    private void filterTasks() {
+        // Tasks in the current view (My Tasks / All Tasks)
+        List<Task> inView = new ArrayList<>();
         if ("My Tasks".equals(selectedView)) {
-            // Show only tasks assigned to current user
             for (Task task : allTasks) {
                 if (currentUserId != null
                         && currentUserId.equals(DataContract.normalizeEmail(task.getAssigneeId()))) {
-                    filteredTasks.add(task);
+                    inView.add(task);
                 }
             }
         } else {
-            // Show all tasks
-            filteredTasks.addAll(allTasks);
+            inView.addAll(allTasks);
         }
 
-        // S4 / FR-07: count of the shown tasks by status
+        // S4 / FR-07: count of the tasks in view by status (not changed by the chip filter)
         int todo = 0, inProgress = 0, done = 0;
-        for (Task task : filteredTasks) {
-            if (DataContract.STATUS_DONE.equals(task.getStatus())) done++;
-            else if (DataContract.STATUS_IN_PROGRESS.equals(task.getStatus())) inProgress++;
+        for (Task task : inView) {
+            String s = statusOf(task);
+            if (DataContract.STATUS_DONE.equals(s)) done++;
+            else if (DataContract.STATUS_IN_PROGRESS.equals(s)) inProgress++;
             else todo++;
         }
         if (tvStatusSummary != null) {
@@ -480,7 +511,33 @@ public class TasksFragment extends Fragment {
                     + "   •   Done: " + done);
         }
 
+        filteredTasks.clear();
+        for (Task task : inView) {
+            if (statusFilter == null || statusFilter.equals(statusOf(task))) filteredTasks.add(task);
+        }
+
+        styleChip(chipAll, inView.size() + "  All", statusFilter == null, R.color.primary);
+        styleChip(chipTodo, todo + "  To Do", DataContract.STATUS_TODO.equals(statusFilter), R.color.status_todo);
+        styleChip(chipProgress, inProgress + "  In Progress", DataContract.STATUS_IN_PROGRESS.equals(statusFilter), R.color.status_on_track);
+        styleChip(chipDone, done + "  Done", DataContract.STATUS_DONE.equals(statusFilter), R.color.status_ahead);
+
         taskAdapter.notifyDataSetChanged();
+    }
+
+    /** Selected chip: filled in its status colour with white text; others: white outline. */
+    private void styleChip(android.widget.TextView chip, String text, boolean selected, int colorRes) {
+        if (chip == null || getContext() == null) return;
+        chip.setText(text);
+        if (selected) {
+            chip.setBackgroundResource(R.drawable.bg_chip_solid);
+            chip.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    androidx.core.content.ContextCompat.getColor(getContext(), colorRes)));
+            chip.setTextColor(androidx.core.content.ContextCompat.getColor(getContext(), R.color.white));
+        } else {
+            chip.setBackgroundResource(R.drawable.bg_chip_outline);
+            chip.setBackgroundTintList(null);
+            chip.setTextColor(androidx.core.content.ContextCompat.getColor(getContext(), R.color.gray_dark));
+        }
     }
 
     private void openAddTaskActivity(Task task, int position) {

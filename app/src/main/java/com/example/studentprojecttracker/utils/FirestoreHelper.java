@@ -664,6 +664,30 @@ public class FirestoreHelper {
     }
 
     /** Reads an uploaded file's chunks in order and joins them back together. */
+    /**
+     * Delete a shared file: its chunks, its record and a file_deleted log entry in
+     * one batch (same as the web). The Security Rules allow this only for the
+     * member who shared the file and for the Project Manager.
+     */
+    public void deleteFile(String projectId, FileModel file, OnCompleteListener listener) {
+        com.google.firebase.firestore.DocumentReference ref = filesOf(projectId).document(file.getFileId());
+        ref.collection(DataContract.CHUNKS).get().addOnCompleteListener(t -> {
+            if (!t.isSuccessful() && file.isUpload()) {
+                listener.onComplete(false, t.getException() != null ? t.getException().getMessage() : "Could not read the file");
+                return;
+            }
+            String opId = ActivityLogger.newOpId();
+            WriteBatch batch = db.batch();
+            if (t.isSuccessful() && t.getResult() != null) {
+                for (DocumentSnapshot c : t.getResult().getDocuments()) batch.delete(c.getReference());
+            }
+            batch.delete(ref);
+            ActivityLogger.addToBatch(db, batch, projectId, opId,
+                    DataContract.ACTION_FILE_DELETED, DataContract.TARGET_FILE, file.getFileId());
+            commit(batch, "File deleted", listener);
+        });
+    }
+
     public void downloadFile(String projectId, FileModel file, BytesCallback callback) {
         filesOf(projectId).document(file.getFileId()).collection(DataContract.CHUNKS)
                 .orderBy(DataContract.CHUNK_INDEX)
